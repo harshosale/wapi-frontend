@@ -1,0 +1,149 @@
+import { useEffect, useState } from "react";
+import { generateQr, getQr, getUser, logOutQr } from "../api";
+import logSuccess from "../assets/CheckCircle.svg";
+import logFail from "../assets/XCircle.svg";
+import { useDispatch, useSelector } from "react-redux";
+
+export default function Profile() {
+  const { token } = useSelector((state) => state.token) || {};
+  const dispatch = useDispatch();
+
+  const [user, setUser] = useState();
+  const [qr, setQr] = useState();
+  const [fetching, setFetching] = useState(false);
+
+  const fetchQR = async () => {
+    setFetching(true);
+    setQr(await getQr({ token }));
+    setFetching(false);
+  };
+
+  useEffect(() => {
+    if (qr?.logged) clearInterval();
+  }, [qr]);
+
+  useEffect(() => {
+    (async () => {
+      setFetching(true);
+      setUser(await getUser({ token }));
+      await fetchQR();
+      setFetching(false);
+    })();
+  }, []);
+
+  const { name, email, country_code, mobile_number } = user || {};
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "row",
+        justifyContent: "space-between",
+        padding: "20px",
+      }}
+    >
+      <div>
+        {[
+          {
+            label: "Name",
+            value: name,
+          },
+          {
+            label: "Email",
+            value: email,
+          },
+          {
+            label: "Mobile Number",
+            value: `+${country_code}${mobile_number}`,
+          },
+          {
+            label: "Whatsapp Logged In",
+            value: (
+              <div
+                style={{
+                  alignItems: "center",
+                  display: "flex",
+                }}
+              >
+                <img
+                  src={qr?.logged ? logSuccess : logFail}
+                  style={{
+                    width: "30px",
+                    height: "30px",
+                    paddingRight: "30px",
+                  }}
+                  alt={qr?.logged ? "Logged In" : "Logged Out"}
+                />
+                {qr?.logged ? (
+                  <button
+                    onClick={async () => {
+                      setFetching(true);
+                      await logOutQr({ token });
+                      await fetchQR();
+                      setFetching(false);
+                    }}
+                    disabled={fetching}
+                  >
+                    Log Out
+                  </button>
+                ) : (
+                  <button
+                    onClick={async () => {
+                      setFetching(true);
+                      await generateQr({ token });
+                      setFetching(false);
+                      const intervalId = setInterval(() => {
+                        fetchQR();
+                      }, [1000]);
+                      setTimeout(() => {
+                        clearInterval(intervalId);
+                      }, [60000]);
+                    }}
+                    disabled={fetching}
+                  >
+                    Log In Now
+                  </button>
+                )}
+              </div>
+            ),
+          },
+          {
+            label: "Account",
+            value: (
+              <button
+                onClick={() => {
+                  setFetching(true);
+                  localStorage.removeItem("TOKEN");
+                  dispatch({
+                    type: "TOKEN",
+                    payload: {},
+                  });
+                  setFetching(false);
+                }}
+                disabled={fetching}
+              >
+                Log Out
+              </button>
+            ),
+          },
+        ].map(({ label, value }) => (
+          <RowComp key={label} value={value} label={label} />
+        ))}
+      </div>
+      {!qr?.logged && qr?.content?.split("\n").length > 30 && (
+        <pre style={{ padding: "20px" }}>{qr?.content}</pre>
+      )}
+    </div>
+  );
+}
+
+const RowComp = ({ value, label }) => {
+  return (
+    <div style={{ padding: "20px" }}>
+      <div style={{ fontWeight: "600", fontSize: "large" }}>{label}</div>
+      <div style={{ color: "#667085", fontWeight: "600", padding: "8px" }}>
+        {value}
+      </div>
+    </div>
+  );
+};

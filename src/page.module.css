@@ -1,0 +1,53 @@
+.appContainer{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100%;
+}
+
+.navContainer{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  background-color: white;
+}
+.navContainerOption {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+}
+
+.navContainerChild{
+  padding: 16px;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  color: #000;
+}
+
+.navContainerProfileChild{
+  padding: 2;
+  padding-right: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.loginContainer{
+  background-image: linear-gradient(to right,rgba(255,255,255,0),rgba(255,240,240,0.5));
+
+}
+.loginContainerChild{
+  padding: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.mainContainer{
+  flex:1;
+  width: 100%;
+}
