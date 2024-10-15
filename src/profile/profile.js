@@ -4,7 +4,7 @@ import logSuccess from "../assets/CheckCircle.svg";
 import logFail from "../assets/XCircle.svg";
 import { useDispatch, useSelector } from "react-redux";
 
-export default function Profile() {
+export default function Profile({ routeToLogin }) {
   const { token } = useSelector((state) => state.token) || {};
   const dispatch = useDispatch();
 
@@ -14,7 +14,7 @@ export default function Profile() {
 
   const fetchQR = async () => {
     setFetching(true);
-    setQr(await getQr({ token }));
+    setQr(await getQr({ token, routeToLogin }));
     setFetching(false);
   };
 
@@ -25,7 +25,7 @@ export default function Profile() {
   useEffect(() => {
     (async () => {
       setFetching(true);
-      setUser(await getUser({ token }));
+      setUser(await getUser({ token, routeToLogin }));
       await fetchQR();
       setFetching(false);
     })();
@@ -78,7 +78,7 @@ export default function Profile() {
                   <button
                     onClick={async () => {
                       setFetching(true);
-                      await logOutQr({ token });
+                      await logOutQr({ token, routeToLogin });
                       await fetchQR();
                       setFetching(false);
                     }}
@@ -90,7 +90,7 @@ export default function Profile() {
                   <button
                     onClick={async () => {
                       setFetching(true);
-                      await generateQr({ token });
+                      await generateQr({ token, routeToLogin });
                       setFetching(false);
                       const intervalId = setInterval(() => {
                         fetchQR();

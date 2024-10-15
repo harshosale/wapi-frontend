@@ -1,4 +1,5 @@
 import axios from "axios";
+import { APP_VARIABLES } from "./constants";
 
 export default async function makeRequest({
   payload,
@@ -6,12 +7,13 @@ export default async function makeRequest({
   url,
   data,
   token,
+  routeToLogin,
 }) {
   let headers = {
     Authorization: `Bearer ${token}`,
   };
   return await axios({
-    baseURL: `http://localhost:8888`,
+    baseURL: APP_VARIABLES.baseURL,
     timeout: 20000,
     headers,
     cancelToken: axios.CancelToken.source().token,
@@ -24,6 +26,9 @@ export default async function makeRequest({
       return r?.data;
     })
     .catch((r) => {
-      return r?.data;
+      if (routeToLogin && r?.status === 401) routeToLogin();
+      if (r?.status === 400) alert(r?.response?.data?.detail);
+
+      return r;
     });
 }

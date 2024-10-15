@@ -1,4 +1,4 @@
-export default function Home() {
+export default function Home({ routeToLogin }) {
   const MESSAGES = [
     {
       title: "Analytics and Financials coming soon",
@@ -6,14 +6,14 @@ export default function Home() {
         "All your invoices under financials and whastapp message reports and performance under analytics",
     },
     {
-      title: "Explore our new PAN Verification APIS",
+      title: "Explore our new PAN Verification API's",
       subtitle:
         "Test 2 types of PAN verification API's: Basic and real time PAN information verification",
     },
     {
-      title: "Stay tuned for GST Verification APIS",
+      title: "Stay tuned for GST Verification API's",
       subtitle:
-        "Get onboarded GST client with our real time GST verification APIS",
+        "Get onboarded GST client with our real time GST verification API's",
     },
   ];
   return (
@@ -22,7 +22,7 @@ export default function Home() {
         What's new
       </div>
       {MESSAGES.map(({ title, subtitle }) => (
-        <div style={{ padding: "20px" }}>
+        <div style={{ padding: "20px" }} key={title}>
           <div
             style={{
               fontSize: "x-large",

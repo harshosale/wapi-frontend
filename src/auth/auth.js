@@ -4,7 +4,7 @@ import tick from "../assets/CheckCircle.svg";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
-export default function Auth() {
+export default function Auth({ routeToLogin }) {
   const { token } = useSelector((state) => state.token) || {};
 
   const [data, setData] = useState();
@@ -184,23 +184,28 @@ const Form = ({
               borderRadius: 8,
             }}
             onClick={async () => {
-              let { access_token } = isSignIn
-                ? await logUser({
-                    data: {
-                      email: data.email,
-                      password: data.password,
-                    },
-                  })
-                : await createUser({
-                    data: {
-                      name: data.name,
-                      email: data.email,
-                      password: data.password,
-                      country_code: data.mobile_number.slice(1, 3),
-                      mobile_number: data.mobile_number.slice(3),
-                    },
-                    token,
-                  });
+              let access_token, resp;
+              if (isSignIn) {
+                resp = await logUser({
+                  data: {
+                    email: data.email,
+                    password: data.password,
+                  },
+                });
+              } else {
+                resp = await createUser({
+                  data: {
+                    name: data.name,
+                    email: data.email,
+                    password: data.password,
+                    country_code: data.mobile_number.slice(1, 3),
+                    mobile_number: data.mobile_number.slice(3),
+                  },
+                  token,
+                });
+              }
+
+              access_token = resp?.access_token;
 
               localStorage.setItem("TOKEN", String(access_token));
               dispatch({

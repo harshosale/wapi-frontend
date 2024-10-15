@@ -7,7 +7,7 @@ import EditButton from "./edit-button";
 import { useSelector } from "react-redux";
 import SendMessageButton from "./send-message-button";
 
-export default function Templates() {
+export default function Templates({ routeToLogin }) {
   const { token } = useSelector((state) => state.token) || {};
 
   const [data, setData] = useState();
@@ -15,7 +15,7 @@ export default function Templates() {
 
   const fetchData = async () => {
     setFetching(true);
-    setData(await getTemplates({ token }));
+    setData(await getTemplates({ token, routeToLogin }));
     setFetching(false);
   };
 
@@ -40,11 +40,12 @@ export default function Templates() {
           ))}
         </div>
         <div className={styles.rowHeader}></div>
-        {data?.map(({ id, name, content, updated_at, status }) => (
+        {data?.map(({ id, name, content, updated_at, status, params }) => (
           <div key={id} className={styles.row}>
             <div className={styles.column}>
               <Link
                 to={`/templates/${id}`}
+                state={{ mode: "view" }}
                 style={{
                   color: "#025ACE",
                   cursor: "pointer",
@@ -77,6 +78,7 @@ export default function Templates() {
                 <>
                   <EditButton id={id} fetchData={fetchData} status={status} />
                   <SendMessageButton
+                    data={params}
                     name={name}
                     fetching={fetching}
                     setFetching={setFetching}

@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useNavigate } from "react-router-dom";
 import Templates from "./templates/templates";
 import Template from "./templates/template";
 import Financials from "./financials/financials";
@@ -13,7 +13,18 @@ import { getUser } from "./api";
 
 export default function Wapi() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const { token } = useSelector((state) => state.token) || {};
+
+  const routeToLogin = () => {
+    dispatch({
+      type: "TOKEN",
+      payload: { token: undefined },
+    });
+    localStorage.removeItem("TOKEN");
+    navigate("/");
+  };
 
   useEffect(() => {
     (async () => {
@@ -33,7 +44,7 @@ export default function Wapi() {
   }, []);
 
   const loggedUser = (Comp) => {
-    return token ? <Comp /> : <Auth />;
+    return token ? <Comp routeToLogin={routeToLogin} /> : <Auth />;
   };
   return (
     <>
