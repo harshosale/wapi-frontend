@@ -29,6 +29,6 @@ export default async function makeRequest({
       if (routeToLogin && r?.status === 401) routeToLogin();
       if (r?.status === 400) alert(r?.response?.data?.detail);
 
-      return r;
+      return r?.response;
     });
 }
