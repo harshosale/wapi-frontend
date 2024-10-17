@@ -119,15 +119,17 @@ const Form = ({
             {
               label: "Email",
               key: "email",
+              type: "email",
               placeholder: "Enter Your Business Email",
             },
             {
               label: "Password",
               key: "password",
+              type: "password",
               placeholder: "Enter Your Account Password",
             },
           ])
-          .map(({ label, key, placeholder }) => (
+          .map(({ label, key, placeholder, type }) => (
             <div
               style={{
                 padding: "4px",
@@ -152,6 +154,7 @@ const Form = ({
                   minWidth: "60%",
                   borderRadius: 4,
                 }}
+                type={type}
                 value={data?.[key]}
                 placeholder={placeholder}
                 onChange={(e) => {
@@ -204,20 +207,21 @@ const Form = ({
                   token,
                 });
               }
+              if ([200, 201].includes(resp?.status)) {
+                access_token = resp?.data?.access_token;
 
-              access_token = resp?.access_token;
-
-              localStorage.setItem("TOKEN", String(access_token));
-              dispatch({
-                type: "TOKEN",
-                payload: { token: String(access_token) },
-              });
-              let user = await getUser({ token: String(access_token) });
-              dispatch({
-                type: "USER",
-                payload: user,
-              });
-              navigate("/templates");
+                localStorage.setItem("TOKEN", String(access_token));
+                dispatch({
+                  type: "TOKEN",
+                  payload: { token: String(access_token) },
+                });
+                let user = await getUser({ token: String(access_token) });
+                dispatch({
+                  type: "USER",
+                  payload: user,
+                });
+                navigate("/templates");
+              }
             }}
           >
             Start Now

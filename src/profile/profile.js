@@ -11,11 +11,11 @@ export default function Profile({ routeToLogin }) {
   const [user, setUser] = useState();
   const [qr, setQr] = useState();
   const [fetching, setFetching] = useState(false);
+  const [pinging, setPinging] = useState(false);
 
   const fetchQR = async () => {
-    setFetching(true);
-    setQr(await getQr({ token, routeToLogin }));
-    setFetching(false);
+    let resp = await getQr({ token, routeToLogin });
+    if (resp?.status === 200) setQr(resp?.data);
   };
 
   useEffect(() => {
@@ -25,7 +25,8 @@ export default function Profile({ routeToLogin }) {
   useEffect(() => {
     (async () => {
       setFetching(true);
-      setUser(await getUser({ token, routeToLogin }));
+      let resp = await getUser({ token, routeToLogin });
+      if (resp?.status === 200) setUser(resp?.data);
       await fetchQR();
       setFetching(false);
     })();
@@ -78,8 +79,10 @@ export default function Profile({ routeToLogin }) {
                   <button
                     onClick={async () => {
                       setFetching(true);
-                      await logOutQr({ token, routeToLogin });
-                      await fetchQR();
+                      let resp = await logOutQr({ token, routeToLogin });
+                      if (resp?.status === 204) {
+                        await fetchQR();
+                      }
                       setFetching(false);
                     }}
                     disabled={fetching}
@@ -90,16 +93,20 @@ export default function Profile({ routeToLogin }) {
                   <button
                     onClick={async () => {
                       setFetching(true);
-                      await generateQr({ token, routeToLogin });
+                      let resp = await generateQr({ token, routeToLogin });
                       setFetching(false);
-                      const intervalId = setInterval(() => {
-                        fetchQR();
-                      }, [1000]);
-                      setTimeout(() => {
-                        clearInterval(intervalId);
-                      }, [60000]);
+                      if (resp?.status === 201) {
+                        const intervalId = setInterval(() => {
+                          setPinging(true);
+                          fetchQR();
+                        }, [1000]);
+                        setTimeout(() => {
+                          clearInterval(intervalId);
+                          setPinging(false);
+                        }, [60000]);
+                      }
                     }}
-                    disabled={fetching}
+                    disabled={fetching || pinging}
                   >
                     Log In Now
                   </button>

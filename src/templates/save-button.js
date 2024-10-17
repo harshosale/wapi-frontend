@@ -30,15 +30,14 @@ export default function SaveButton({
             setErrors({ content: "Content is required" });
           else if (id === "new") {
             setFetching(true);
-            await createTemplate({ template, token });
+            resp = await createTemplate({ template, token });
             setFetching(false);
-            navigate(-1);
           } else {
             setFetching(true);
-            await updateTemplate({ id, template, token });
+            resp = await updateTemplate({ id, template, token });
             setFetching(false);
-            navigate(-1);
           }
+          if ([201, 202].includes(resp?.status)) navigate(-1);
         }
       }}
     >

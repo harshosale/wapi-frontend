@@ -15,7 +15,8 @@ export default function Templates({ routeToLogin }) {
 
   const fetchData = async () => {
     setFetching(true);
-    setData(await getTemplates({ token, routeToLogin }));
+    let resp = await getTemplates({ token, routeToLogin });
+    if (resp?.status === 200) setData(resp?.data);
     setFetching(false);
   };
 

@@ -23,11 +23,20 @@ export default async function makeRequest({
     data,
   })
     .then((r) => {
-      return r?.data;
+      return r;
     })
     .catch((r) => {
       if (routeToLogin && r?.status === 401) routeToLogin();
-      if (r?.status === 400) alert(r?.response?.data?.detail);
+      if ([400, 422, 403, 500].includes(r?.status)) {
+        if (typeof r?.response?.data?.detail == "string")
+          alert(r?.response?.data?.detail);
+        else
+          alert(
+            r?.response?.data?.detail
+              ?.map((d) => `${d?.loc?.[1]} : ${d?.msg}`)
+              ?.join("\n")
+          );
+      }
 
       return r?.response;
     });

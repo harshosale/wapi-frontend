@@ -19,9 +19,10 @@ export default function Template({ routeToLogin }) {
 
   useEffect(() => {
     (async () => {
-      if (template?.image) {
+      if (template?.image && !image) {
         setFetching(true);
-        setImage(await getFile({ id: template?.image, token }));
+        let resp = await getFile({ id: template?.image, token });
+        if (resp?.status === 200) setImage(resp?.data);
         setFetching(false);
       }
     })();
@@ -30,7 +31,8 @@ export default function Template({ routeToLogin }) {
   const fetchData = async () => {
     if (id !== "new") {
       setFetching(true);
-      setTemplate(await getTemplate({ id, token, routeToLogin }));
+      let resp = await getTemplate({ id, token, routeToLogin });
+      if (resp?.status === 200) setTemplate(resp?.data);
       setFetching(false);
     }
   };
@@ -250,16 +252,18 @@ export default function Template({ routeToLogin }) {
               >
                 <input
                   type="file"
+                  accept="image/*"
                   onChange={async (e) => {
-                    let { filename } = await uploadFile({
+                    let resp = await uploadFile({
                       file: e.target.files?.[0],
                       token,
                       routeToLogin,
                     });
-                    setTemplate((p) => ({
-                      ...p,
-                      image: filename,
-                    }));
+                    if (resp?.status === 201)
+                      setTemplate((p) => ({
+                        ...p,
+                        image: resp?.data?.filename,
+                      }));
                   }}
                 />
               </div>

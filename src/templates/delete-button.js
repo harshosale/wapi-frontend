@@ -9,12 +9,13 @@ export default function DeleteButton({ id, fetchData, status }) {
   return (
     <Button
       onClick={async () => {
+        let resp;
         if (status) {
-          await deleteTemplate({ id, token });
+          resp = await deleteTemplate({ id, token });
         } else {
-          await activateTemplate({ id, token });
+          resp = await activateTemplate({ id, token });
         }
-        fetchData();
+        if ([202, 204].includes(resp?.status)) fetchData();
       }}
     >
       {status ? (

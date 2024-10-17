@@ -28,11 +28,14 @@ export default function Wapi() {
 
   useEffect(() => {
     (async () => {
-      if (![null, undefined, ""].includes(token))
-        dispatch({
-          type: "USER",
-          payload: await getUser({ token }),
-        });
+      if (![null, undefined, ""].includes(token)) {
+        let resp = await getUser({ token });
+        if (resp?.status === 200)
+          dispatch({
+            type: "USER",
+            payload: resp?.data,
+          });
+      }
     })();
   }, [token]);
 
