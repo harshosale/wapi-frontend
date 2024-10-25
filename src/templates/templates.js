@@ -29,14 +29,14 @@ export default function Templates({ routeToLogin }) {
       <div className={styles.container}>
         <div className={styles.row}>
           {[
-            "Template Name",
-            "Template Content",
-            "Last Updated",
-            "Status",
-            "Actions",
-          ].map((header) => (
-            <div key={header} className={styles.columnHeader}>
-              {header}
+            { label: "Template Name" },
+            { label: "Template Content", flex: 2 },
+            { label: "Last Updated" },
+            { label: "Status" },
+            { label: "Actions" },
+          ].map(({ label, flex = 1 }) => (
+            <div key={label} className={styles.columnHeader} style={{ flex }}>
+              {label}
             </div>
           ))}
         </div>
@@ -56,7 +56,9 @@ export default function Templates({ routeToLogin }) {
                 {name}
               </Link>
             </div>
-            <div className={styles.column}>{content}</div>
+            <div className={styles.column} style={{ flex: 2 }}>
+              {content}
+            </div>
             <div className={styles.column}>
               {new Date(updated_at).toLocaleDateString()}
             </div>

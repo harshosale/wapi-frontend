@@ -25,6 +25,7 @@
   justify-content: center;
   align-items: center;
   padding: 16px;
+  word-break: break-all;
 }
 .statusColumn{
   flex: 1;

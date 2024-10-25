@@ -12,20 +12,37 @@ export default function Template({ routeToLogin }) {
   const { state } = useLocation();
   const [template, setTemplate] = useState();
   const [erros, setErrors] = useState();
-  const [image, setImage] = useState();
+  const [fileData, setFileData] = useState();
   const [fetching, setFetching] = useState(false);
 
   const { token } = useSelector((state) => state.token) || {};
 
   useEffect(() => {
     (async () => {
-      if (template?.image && !image) {
+      if (template?.file && !fileData) {
         setFetching(true);
-        let resp = await getFile({ id: template?.image, token });
-        if (resp?.status === 200) setImage(resp?.data);
+        let resp = await getFile({ id: template?.file, token });
+        if (resp?.status === 200) setFileData(resp?.data);
         setFetching(false);
       }
     })();
+    if (template?.content) {
+      // let params = template?.content
+      //   .split("{{")
+      //   .filter((r) => r.includes("}}"))
+      //   .map((r) => r.slice(0, r.indexOf("}}")));
+      // if (params.length !== 0) {
+      //   setTemplate((p) => ({
+      //     ...p,
+      //     params: {
+      //       ...p?.params,
+      //       ...params
+      //         ?.map((i) => ({ [i]: "" }))
+      //         .reduce((a, b) => ({ ...a, ...b }), undefined),
+      //     },
+      //   }));
+      // }
+    }
   }, [template]);
 
   const fetchData = async () => {
@@ -226,22 +243,33 @@ export default function Template({ routeToLogin }) {
             )}
           </div>
         )}
-        {(template?.image || state?.mode !== "view") && (
+        {(template?.file || state?.mode !== "view") && (
           <div style={{ padding: "20px" }}>
             <div style={{ fontWeight: "600", fontSize: "large" }}>
-              {"Template Image"}
+              {"Template File"}
             </div>
-            {image && (
+            {fileData && (
               <div
                 style={{
                   padding: "8px",
                 }}
               >
-                <img
-                  src={image}
-                  style={{ height: "200px", width: "auto" }}
-                  alt="Template file"
-                />
+                {fileData.file_type === "image" && (
+                  <img
+                    src={fileData.file}
+                    style={{ height: "200px", width: "auto" }}
+                    alt="Template File"
+                  />
+                )}
+                {fileData.file_type === "video" && (
+                  <video
+                    style={{ height: "200px", width: "auto" }}
+                    alt="Template File"
+                    controls
+                  >
+                    <source src={fileData.file} />
+                  </video>
+                )}
               </div>
             )}
             {(id === "new" || state?.mode === "edit") && (
@@ -252,7 +280,7 @@ export default function Template({ routeToLogin }) {
               >
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/*,video/*"
                   onChange={async (e) => {
                     let resp = await uploadFile({
                       file: e.target.files?.[0],
@@ -262,7 +290,8 @@ export default function Template({ routeToLogin }) {
                     if (resp?.status === 201)
                       setTemplate((p) => ({
                         ...p,
-                        image: resp?.data?.filename,
+                        file: resp?.data?.file,
+                        file_type: resp?.data?.file_type,
                       }));
                   }}
                 />
