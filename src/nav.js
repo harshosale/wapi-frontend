@@ -2,21 +2,33 @@ import profileImage from "./assets/profile.webp";
 import styles from "./page.module.css";
 import { Link } from "react-router-dom";
 import logo from "./assets/logo.png";
+import { APP_VARIABLES } from "./constants";
+import { useSelector } from "react-redux";
 
 export default function Nav({ token }) {
+  const { email } = useSelector((state) => state.user) || {};
+
   const NAV = [
     {
       label: "Templates",
       key: "templates",
     },
-    // {
-    //   label: "Financials",
-    //   key: "financials",
-    // },
-    // {
-    //   label: "Analytics",
-    //   key: "analytics",
-    // },
+    ...(APP_VARIABLES?.superAdminEmail === email
+      ? [
+          {
+            label: "Financials",
+            key: "financials",
+          },
+          {
+            label: "Analytics",
+            key: "analytics",
+          },
+          {
+            label: "Creds",
+            key: "creds",
+          },
+        ]
+      : []),
   ];
   return (
     <div className={styles.navContainer}>

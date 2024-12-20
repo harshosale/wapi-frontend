@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import Auth from "./auth/auth";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "./api";
+import Cred from "./creds/cred";
 
 export default function Wapi() {
   const dispatch = useDispatch();
@@ -59,6 +60,7 @@ export default function Wapi() {
         <Route path="/financials" element={loggedUser(Financials)} />
         <Route path="/analytics" element={loggedUser(Analytics)} />
         <Route path="/profile" element={loggedUser(Profile)} />
+        <Route path="/creds" element={loggedUser(Cred)} />
       </Routes>
     </>
   );
